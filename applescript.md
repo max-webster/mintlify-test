@@ -38,17 +38,23 @@ Run `~/bin/urls` (plural). It returns the URL of every tab in the frontmost Chro
 #! /usr/bin/env osascript
 
 -- Print the URLs of all tabs in the frontmost Chrome window.
+tell application "System Events"
+  set frontApp to name of first application process whose frontmost is true
+end tell
+
 tell application "Google Chrome"
   set output to ""
   repeat with t in (get tabs of window 1)
     tell t to set url to get URL
     tell t to set output to output & url & "\n"
   end repeat
-  tell application "Terminal" to activate
 -- Remove trailing \n from string to avoid extra blank line after the script output.
   set output to text 1 thru -2 of output
-  output
 end tell
+
+tell application frontApp to activate
+
+output
 ```
 
 Typical invocation:
@@ -57,7 +63,7 @@ Typical invocation:
 ~/bin/urls
 ```
 
-Preconditions: same as `~/bin/url` — Chrome must be running with a window open. This script also activates the Terminal app as a side effect of printing its result, so expect focus to shift to Terminal when it runs. It only covers tabs in window 1; tabs in other Chrome windows aren't included.
+Preconditions: same as `~/bin/url` — Chrome must be running with a window open. It only covers tabs in window 1; tabs in other Chrome windows aren't included. The script notes which app was frontmost before it ran (via `System Events`) and explicitly re-activates that same app at the end, so focus returns to whichever terminal emulator (Terminal, iTerm2, or otherwise) invoked it, rather than being hardcoded to one specific app.
 
 ## Summary of capabilities
 
